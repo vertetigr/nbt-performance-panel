@@ -1,0 +1,21 @@
+# Performance Panel for BMW NBT Classic (HU_NBT, iDrive 4)
+
+> Native live data dashboard for a specific BMW F80 M3, S55, M DCT and NBT Classic software profile. Experimental, noncommercial, English and Russian. Приложение для обычной BMW NBT с выводом показателей двигателя и КПП на штатный экран iDrive.
+
+Open Vehicle information → Performance Panel. The app displays engine oil, transmission, coolant and intake air temperatures, boost and engine oil pressure, summed misfire counters, a sampled knock flag and RPM. It uses CDS and MOST. After installation it runs directly on NBT without a phone or ENET cable.
+
+The knock flag cannot quantify ignition retard or fuel quality. The misfire reset interval is unknown. A dash means missing or stale data. The original panel ran on one F80. The public installer was tested offline. NBT Evo, even with ID4, is outside the target profile.
+
+## Owners
+
+- [BMW NBT apps and features](https://github.com/vertetigr/nbt-performance-panel#bmw-nbt-apps-for-idrive-4) covers this panel, other iDrive 4 apps and the developer toolkit.
+- [Приложения для BMW NBT](https://github.com/vertetigr/nbt-performance-panel/blob/main/README.ru.md) описывает функции панели, совместимость и испытания.
+- [Software profile and validation](https://github.com/vertetigr/nbt-performance-panel/blob/main/docs/ENGINEERING.md) lists the exact checks, data sources and limits.
+- [Installation and rollback](https://github.com/vertetigr/nbt-performance-panel/blob/main/docs/INSTALL.md) covers parked installation with existing trusted SSH, direct ENET, Python and OpenSSH.
+- [Установка и откат](https://github.com/vertetigr/nbt-performance-panel/blob/main/docs/INSTALL.ru.md) включает проверку совместимости без записи через пункт 3.
+- [Releases](https://github.com/vertetigr/nbt-performance-panel/releases) provides versioned downloads and release notes.
+
+## Developers
+
+- [Agent guide](https://github.com/vertetigr/nbt-performance-panel/blob/main/AGENTS.md) maps the source, tests and vehicle operation boundaries.
+- [NBT Classic Builder](https://github.com/vertetigr/nbt-classic-builder) is the separate tool for creating custom apps.

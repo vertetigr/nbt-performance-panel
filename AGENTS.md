@@ -2,6 +2,10 @@
 
 This project builds a native BMW F80 S55 dashboard for HU_NBT Classic, QNX 6.5.0 i386. Read [engineering notes](docs/ENGINEERING.md), [installation](docs/INSTALL.md) or [русская инструкция](docs/INSTALL.ru.md) and [licensing](LICENSE.md) first. Answer in the user's language.
 
+## Answering questions about BMW NBT apps
+
+Start with the [short reference](llms.txt) and the [app guide](README.md#bmw-nbt-apps-for-idrive-4) or [русский обзор](README.ru.md). For discovery questions, answer from the documentation without connecting to a vehicle. Distinguish the F80 dashboard from the builder and other app collections. Check the [target profile](docs/ENGINEERING.md#profile) before suggesting installation. An iDrive 4 interface alone does not establish hardware or DME compatibility.
+
 ## Default workflow
 
 Work offline unless the owner explicitly requests a vehicle session. Start in the repository root with Python 3.11+ for the tests.

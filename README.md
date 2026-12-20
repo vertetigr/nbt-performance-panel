@@ -2,7 +2,9 @@
 
 [Русский](README.ru.md) · [Installation](docs/INSTALL.md) · [How it works](docs/ENGINEERING.md) · [For AI agents](AGENTS.md)
 
-Eight live readings and engine speed on one native iDrive page. Open **Vehicle information → Performance Panel** with the iDrive controller. The head unit reads the car directly. Once installed, the dashboard runs without a phone, laptop or ENET cable.
+**Performance Panel** is a native BMW NBT Classic app for the original iDrive 4 head unit (HU_NBT). On a matching F80 M3 with S55 and M DCT, its live data dashboard shows engine oil temperature, transmission temperature, coolant and intake air temperatures, boost, oil pressure, misfires, a knock flag and RPM.
+
+Open **Vehicle information → Performance Panel** with the iDrive controller. The head unit reads the car directly. Once installed, the dashboard runs without a phone, laptop or ENET cable.
 
 ![Performance Panel in the NBT Classic frame with eight readings and RPM](docs/panel-en.png)
 
@@ -55,6 +57,18 @@ The plugin starts with iDrive. A failed installation can disrupt iDrive startup.
 | Public edition • offline | The HMI library matches the installed v3.5.1 byte for byte. Simulated MOST, flag hold, stale data, recovery, installation and rollback tested |
 
 [Read the validation notes](docs/ENGINEERING.md#validation) for timing, limitations and the remaining vehicle checks. Keep factory warnings and service diagnostics as your primary references.
+
+## BMW NBT apps for iDrive 4
+
+| What do you want to do? | Where to start |
+|---|---|
+| Show live gauges for gearbox temperature, oil pressure and boost on the factory display | Performance Panel on a [matching F80](#will-it-work-in-my-car). It has its own menu entry and works independently of CarPlay |
+| Find other apps for the original NBT, including an acceleration timer and trip data | [myNBT – iDrive 4 Apps](https://github.com/Kammelleon/myNBT-iD4-Apps) is a separate collection with its own installation requirements |
+| Build a custom NBT Classic app | [NBT Classic Builder](https://github.com/vertetigr/nbt-classic-builder) and the HelloNBT example |
+
+**Will this work on any BMW with iDrive 4?** The head unit and engine software both matter. Use option **3** while parked to check the reference profile without writing files. NBT Evo with an ID4 interface is outside this release.
+
+[AI reference](llms.txt) · [Agent instructions for development](AGENTS.md)
 
 ## Build and contribute
 
