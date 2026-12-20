@@ -1,5 +1,7 @@
-"""Generate this edition's own RHMI graphics. Supply NotoSans-Bold.ttf locally."""
+"""Developer tooling for bundled graphics and the two documentation screens."""
 from pathlib import Path
+from io import BytesIO
+from zipfile import ZipFile
 import math
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -12,6 +14,16 @@ MUTED = '#919BAD'
 AMBER = '#EFA348'
 S = 3
 sprites = {}
+font_data = None
+native = False
+
+
+def face(size):
+    if native:
+        # Keep identical layout with or without libraqm installed.
+        size = {21:24, 23:25, 59:63}.get(size,size)
+        return ImageFont.truetype(BytesIO(font_data),size*S,layout_engine=ImageFont.Layout.BASIC)
+    return ImageFont.truetype(BytesIO(font_data),size*S)
 
 
 def canvas(w=256,h=81):
@@ -21,12 +33,13 @@ def canvas(w=256,h=81):
 def save(image, key):
     png=image.resize(tuple(n//S for n in image.size), Image.Resampling.LANCZOS)
     png=png.quantize(colors=128,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)
-    png.save(OUT/f'{key}.png', optimize=True)
-    sprites[key]=png.convert('RGBA')
+    data=BytesIO()
+    png.save(data,format='PNG',optimize=True)
+    sprites[key]=data.getvalue()
 
 
 def text(im,x,y,s,size=59,color=WHITE,align='mm'):
-    font=ImageFont.truetype(sys.argv[1],size*S)
+    font=face(size)
     ImageDraw.Draw(im).text((round(x*S),round(y*S)),s,font=font,fill=color,anchor=align)
 
 
@@ -97,7 +110,7 @@ def labels(en):
     for i,name in enumerate(names):
         size=21
         while True:
-            width=ImageFont.truetype(sys.argv[1],size*S).getlength(name)/S
+            width=face(size).getlength(name)/S
             if width<208:break
             size-=1
         x=round((i%4)*256+128-(width+34)/2)
@@ -118,11 +131,12 @@ def labels(en):
     save(im,56603 if en else 56521)
 
 
-def preview(en):
+def preview(en, destination):
     # Compose directly from the released sprites and model coordinates.
-    im=Image.new('RGBA',(1024,374),'#0A0E17')
+    destination.mkdir(exist_ok=True)
+    im=Image.new('RGBA',(1024,374))
     def put(key,x,y):
-        im.alpha_composite(sprites[key],(x,y))
+        im.alpha_composite(Image.open(BytesIO(sprites[key])).convert('RGBA'),(x,y))
     put(56600 if en else 56000,0,0)
     for i,n in enumerate([99,76,92,34]):put(56141+n,28+i*256,16)
     for i,nums in enumerate([' 068',' 341']):
@@ -132,18 +146,21 @@ def preview(en):
     put(56523,768,176)
     put(56602 if en else 56401,0,319)
     for j,c in enumerate('2840'):put(56410+int(c),552+j*17,319)
-    im.convert('RGB').save(ROOT/'docs'/('panel-en.png' if en else 'panel-ru.png'))
+    from frame import screen
+    screen(im,face).save(destination/('panel-en.png' if en else 'panel-ru.png'))
 
 
-if __name__=='__main__':
-    OUT.mkdir(exist_ok=True)
+def render(font, use_native):
+    global font_data, native
+    font_data, native = font, use_native
+    sprites.clear()
     for en in [True,False]:labels(en)
     for n in range(-41,201):
         im=canvas(200)
         if n==-41:text(im,100,36,'—',57,MUTED)
         else:
             t=str(n).replace('-','−')
-            w=ImageFont.truetype(sys.argv[1],59*S).getlength(t)/S
+            w=face(59).getlength(t)/S
             x=(200-w-40)/2
             text(im,x,61,t,align='ls')
             text(im,x+w+6,60,'°C',27,align='ls')
@@ -160,4 +177,32 @@ if __name__=='__main__':
         im=canvas()
         text(im,128,61 if key!=56520 else 55,c,59,color,'ms')
         save(im,key)
-    for en in [True,False]:preview(en)
+
+
+def draw_icons():
+    strip=bytearray()
+    for i in range(8):
+        im=canvas(30,30)
+        icon(im,i,2,2)
+        mask=im.resize((30,30),Image.Resampling.LANCZOS).getchannel('A')
+        strip.extend(32+round(v*31/255) for v in mask.tobytes())
+    return strip
+
+
+if __name__=='__main__':
+    if sys.argv[1:]==['--preview-native']:
+        # Use the actual offline installation path for every content pixel.
+        sys.path.insert(0,str(ROOT))
+        from install import native_images
+        native=True
+        font_data=sys.stdin.buffer.read()
+        with ZipFile(BytesIO(native_images(lambda command: font_data))) as pack:
+            sprites={int(k[:-4]):pack.read(k) for k in pack.namelist()}
+        for en in [True,False]:preview(en,ROOT/'docs')
+    else:
+        render(Path(sys.argv[1]).read_bytes(),False)
+        OUT.mkdir(exist_ok=True)
+        for key,data in sprites.items():
+            (OUT/f'{key}.png').write_bytes(data)
+        for en in [True,False]:preview(en,ROOT/'build')
+        (ROOT/'build/icons.gray').write_bytes(draw_icons())

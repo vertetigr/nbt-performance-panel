@@ -9,3 +9,6 @@ app/png/
 *.pem
 *.key
 private/
+
+*.ttf
+*.otf

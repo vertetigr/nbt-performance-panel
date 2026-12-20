@@ -1,5 +1,6 @@
 """Rehearse the public ZIP against an in-memory head unit and synthetic DME."""
 import io
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -78,7 +79,7 @@ class Install(unittest.TestCase):
         self.original=self.host.fs.copy()
         self.park=Mock()
         self.confirm=Mock()
-        self.inst=i.Installer(self.host,self.park,i.bundle())
+        self.inst=i.Installer(self.host,self.park,i.bundle(),"noto")
         self.enterContext(patch.object(i,'HMI',{k:i.sha256(b'test').hexdigest() for k in i.HMI}))
         self.enterContext(patch('sys.stdout',io.StringIO()))
 
@@ -152,6 +153,97 @@ class Install(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for n in i.SHA:(Path(d)/n).write_bytes((i.BASE/n).read_bytes()+b'x')
             with self.assertRaises(ValueError):i.bundle(Path(d))
+
+    def restart(self):
+        self.inst=i.Installer(self.host,self.park,i.bundle())
+
+    def test_noto_does_not_read_font(self):
+        self.apply('install')
+        self.assertNotIn('cat '+i.FONT,self.host.ops)
+        self.restart()
+        self.assertEqual(self.apply('status'),'active')
+        self.assertEqual(self.inst.font_name(),'Noto Sans Bold')
+
+    def test_native_roundtrip_without_dependencies(self):
+        images=b'PK'+bytes(range(180))
+        with patch.object(i,'NATIVE_SHA',i.sha256(images).hexdigest()):
+            self.restart()
+            with patch.object(i,'native_images',return_value=images):
+                self.assertEqual(self.apply('install'),'active')
+            self.assertEqual(self.host.fs[i.LIVE+'/'+i.IMAGES],images)
+            with patch.object(i,'native_images',side_effect=AssertionError):
+                for command,state in [('status','active'),('disable','disabled'),('install','active')]:
+                    self.restart()
+                    self.assertEqual(self.apply(command),state)
+                    self.assertEqual(self.inst.font_name(),'NBT Frutiger')
+            self.host.fs[i.LIVE+'/'+i.IMAGES]=images+b'x'
+            self.restart()
+            with self.assertRaises(ValueError):self.apply('disable')
+
+    def test_native_reentry(self):
+        images=b'PK'+bytes(range(180))
+        with patch.object(i,'NATIVE_SHA',i.sha256(images).hexdigest()),patch.object(i,'native_images',return_value=images):
+            self.restart()
+            self.host.cut=True
+            with self.assertRaises(ConnectionError):self.apply('install')
+            self.host.cut=False
+            self.restart()
+            self.assertEqual(self.apply('status'),'staged')
+            self.restart()
+            self.assertEqual(self.apply('install'),'active')
+            self.assertEqual(self.host.fs[i.LIVE+'/'+i.IMAGES],images)
+
+    def test_unrecognized_font_never_rendered(self):
+        self.restart()
+        self.host.fs[i.FONT]=b'unknown'
+        with patch.object(i,'archive') as render:
+            with self.assertRaisesRegex(ValueError,'font'):self.apply('install')
+            render.assert_not_called()
+        self.assertFalse(any(c.startswith('mkdir') for c in self.host.ops))
+
+    def test_guided_defaults(self):
+        answers=['1','','','д','example','169.254.1.20','INSTALL']
+        self.host.fs[i.FONT]=b'example'
+        images=b'PK'+bytes(range(180))
+        with patch.object(i,'FONT_SHA',i.sha256(b'example').hexdigest()), patch.object(i,'archive',return_value=images), \
+                patch.object(i,'NATIVE_SHA',i.sha256(images).hexdigest()), patch.object(i,'ssh',return_value=self.host), \
+                patch.object(i,'stationary',self.park),patch.object(i,'RU',False),patch.object(i.shutil,'which',return_value='ssh'), \
+                patch('sys.argv',['install.py']),patch('builtins.input',side_effect=answers):
+            i.main()
+        self.assertIn('cat '+i.FONT,self.host.ops)
+        self.assertEqual(self.host.fs[i.LIVE+'/'+i.IMAGES],images)
+        self.park.assert_any_call('169.254.1.20',True)
+
+    def test_unexpected_render(self):
+        self.restart()
+        self.host.fs[i.FONT]=b'example'
+        with patch.object(i,'FONT_SHA',i.sha256(b'example').hexdigest()),patch.object(i,'archive',return_value=b'changed'):
+            with self.assertRaisesRegex(ValueError,'graphics'):self.apply('install')
+        self.assertFalse(any(c.startswith('mkdir') for c in self.host.ops))
+
+    def test_native_cancel(self):
+        self.restart()
+        self.confirm.side_effect=ValueError('cancel')
+        with self.assertRaises(ValueError):self.apply('install')
+        self.assertNotIn('cat '+i.FONT,self.host.ops)
+        self.assertEqual(self.original,self.host.fs)
+
+    @unittest.skipUnless(os.environ.get('PANEL_TEST_FONT'),'optional local NBT font')
+    def test_local_font_render(self):
+        self.host.fs[i.FONT]=Path(os.environ['PANEL_TEST_FONT']).read_bytes()
+        self.restart()
+        self.assertEqual(self.apply('install'),'active')
+        stock=i.bundle()[0]
+        self.assertEqual([n for n in stock if stock[n]!=self.inst.files[n]],[i.IMAGES])
+        data=self.inst.files[i.IMAGES]
+        self.assertEqual(len(data),i.NATIVE_SIZE)
+        with i.ZipFile(io.BytesIO(data)) as z,i.ZipFile(io.BytesIO(stock[i.IMAGES])) as base:
+            self.assertIsNone(z.testzip())
+            self.assertEqual(sorted(z.namelist()),sorted(base.namelist()))
+            self.assertTrue(all(z.read(n).startswith(b'\x89PNG') for n in z.namelist()))
+        self.restart()
+        self.assertEqual(self.apply('disable'),'disabled')
+        self.assertEqual(self.host.ops.count('cat '+i.FONT),1)
 
     def test_bad_alias(self):
         for name in ['-x','h x','h;foo','user@host','']:

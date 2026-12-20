@@ -4,14 +4,14 @@
 
 Eight live readings and engine speed on one native iDrive page. Open **Vehicle information → Performance Panel** with the iDrive controller. The head unit reads the car directly. Once installed, the dashboard runs without a phone, laptop or ENET cable.
 
-![English preview of the eight gauges and RPM strip](docs/panel-en.png)
+![Performance Panel in the NBT Classic frame with eight readings and RPM](docs/panel-en.png)
 
-*Preview assembled from the public app’s graphics with sample values. iDrive supplies the surrounding menu and status bar.*
+*1280 × 480 mockup with the NBT font and sample readings. The header, clock, toolbar and border are illustrated here. iDrive draws them in the car.*
 
 **[Download the installer and source](https://github.com/vertetigr/nbt-performance-panel/archive/refs/heads/main.zip)** · [Check compatibility first](docs/INSTALL.md#before-you-start) · [Disable the panel](docs/INSTALL.md#rollback)
 
 > [!IMPORTANT]
-> **3.5.1-public.1 • experimental**
+> **3.5.1-public.2 • experimental**
 >
 > The original panel ran on one F80 M3. The public build has its own graphics and a MOST-only reader. This exact combination and the new installer have passed offline tests. Their first vehicle test is still pending.
 
@@ -19,11 +19,18 @@ Eight live readings and engine speed on one native iDrive page. Open **Vehicle i
 
 This release targets **BMW F80 M3, S55, M DCT and HU_NBT Classic** with QNX 6.5.0 x86. The installer checks two HMI libraries and a specific factory DME software profile. Other software revisions require separate validation. NBT Evo, EntryNav, MGU and other engines are outside this release.
 
-For installation you need a computer with Python 3.10+, OpenSSH, a direct ENET connection, the gateway IPv4 address and **existing, trusted SSH access** to your own head unit. ENET alone does not grant access. The ZIP includes the app and guided installer. No compiler, QNX SDK, AI assistant or Python packages are needed.
+## Offline installation
 
-1. Extract the complete download. On macOS open **Performance Panel.command**. On Windows with the Python launcher use **Performance Panel.cmd**. Or run `python3 install.py`.
-2. Park, exit the panel with **Back**, close other diagnostic tools and choose **3 · Check compatibility**. This performs reads only.
-3. Review the [installation and recovery guide](docs/INSTALL.md) before choosing **4 · Install**. The plugin starts with iDrive. A bad installation can disrupt iDrive startup. There is no automatic reboot.
+The ZIP includes the app, installer, MOST check, icons and font renderer. Your computer needs **Python 3.9+ and OpenSSH**. You also need a direct ENET cable, the ZGW IPv4 address and **existing, trusted SSH access** to your NBT. ENET alone does not grant access.
+
+1. [Download the ZIP](https://github.com/vertetigr/nbt-performance-panel/archive/refs/heads/main.zip) and extract the entire folder. You can now go offline. Review the [installation and recovery guide](docs/INSTALL.md).
+2. Park, exit the panel, close other diagnostics and connect ENET. Open **Performance Panel.command** on macOS or **Performance Panel.cmd** on Windows.
+3. Press **Enter** for English, **Enter** to install and **Enter** for the NBT font. Confirm you are parked and enter your connection details. Compatibility checks run automatically.
+4. Type **INSTALL** to confirm. Wait for **Final state on disk · active**. Restart iDrive while parked and open **Vehicle information → Performance Panel**.
+
+The bundled graphics substitute Noto Sans Bold for Frutiger. By default the first install uses Frutiger from your NBT to draw the numbers and labels on your computer. [Read about fonts](docs/INSTALL.md#panel-font).
+
+The plugin starts with iDrive. A failed installation can disrupt iDrive startup. Have a recovery plan before continuing.
 
 ## Reading the panel
 

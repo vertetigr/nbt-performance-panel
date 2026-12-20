@@ -5,17 +5,26 @@ from io import BytesIO
 from pathlib import Path
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from vehicle import require, stationary, gateway
+from tools.stock import archive
 
 BASE=Path(__file__).resolve().parent/'bundle'
 PACKAGE='PerformancePanel.zip'
 CHECK='check_most'
+IMAGES='PerformancePanel_ALL_Images.zip'
+FONT='/opt/hmi/data/ro/common/font/Frutiger.ttf'
+FONT_SHA='2c47d5fb71ff708196c595f8161370c59dac8dbd13713c8187f840542f5b69fe'
+NATIVE_SIZE=297685
+NATIVE_SHA='619efa8cbc5f688b5077a63e0cf3e3e39e6cdc5036141a20831c3056b65f332d'
+ICONS='icons.gray'
 SHA={PACKAGE:'a258340777e2e57945464e87d10f284c7be43c7eb205c0c9d3c0927d6ce3cc34',
+     ICONS:'c30e6f20d731eadc90c5472af8666f246f712a5100f86c6dd9caa100d06b9878',
      CHECK:'7573ad259451b68b0ff6cdc54ea311986cbba939029c1b52e6be01e91dfd0e3a'}
 HMI={'libAppFramework.A.so':'3dcbeabc83867bd81cb1d9f27e48f66e936ddb1edecde122da62f8acb7362ccf',
      'libCoreFramework.A.so':'64d8e201052efb0975406d5e29df14d53ce382f98c943112c9c9ca5b2387ff91'}
@@ -33,6 +42,20 @@ RU=False
 
 def tr(en,ru):
     return ru if RU else en
+
+
+def native_images(run):
+    icons=(BASE/ICONS).read_bytes()
+    require(sha256(icons).hexdigest()==SHA[ICONS],'Changed icon set')
+    data=run('cat '+FONT)
+    require(sha256(data).hexdigest()==FONT_SHA,
+            tr('Unrecognized NBT font. Check compatibility or select Noto Sans.',
+               'Неизвестный шрифт NBT. Проверьте совместимость или выберите Noto Sans.'))
+    images=archive(data,icons)
+    require(sha256(images).hexdigest()==NATIVE_SHA,
+            tr('Unrecognized graphics. Check this download or choose Noto Sans.',
+               'Не удалось сверить графику. Проверьте архив или выберите Noto Sans.'))
+    return images
 
 
 def bundle(folder=BASE):
@@ -69,9 +92,22 @@ def validate_trial(blob):
 
 
 class Installer:
-    def __init__(self,execute,park,package):
+    def __init__(self,execute,park,package,font="nbt"):
         self.run,self.park=execute,park
-        self.files,self.probe=package
+        self.files,self.probe=package[0].copy(),package[1]
+        self.font=font
+
+    def choose_images(self):
+        if self.font_name()=='NBT Frutiger':
+            require(self.font=='nbt',tr('Resume with the same font.','Продолжите с тем же шрифтом.'))
+        elif self.font=='nbt':
+            print(tr('Rendering on this computer with Frutiger from this NBT…',
+                     'Отрисовка на компьютере со шрифтом Frutiger из вашей NBT…'))
+            self.files[IMAGES]=native_images(self.run)
+        print(tr('Panel font','Шрифт панели'),'·',self.font_name())
+
+    def font_name(self):
+        return 'NBT Frutiger' if sha256(self.files[IMAGES]).hexdigest()==NATIVE_SHA else 'Noto Sans Bold'
 
     def listing(self,path):
         return set(self.run('ls -1a '+path).decode().splitlines())-{'.','..'}
@@ -83,7 +119,7 @@ class Installer:
         parent,name=path.rsplit('/',1)
         return name in self.listing(parent)
 
-    def verify(self,path,partial=False):
+    def verify(self,path,partial=False,identify=False):
         self.kind(path,b'd')
         names=self.listing(path)
         require(names<=FILES and (partial or names==FILES),'Unrecognized panel folder')
@@ -92,6 +128,13 @@ class Installer:
             p=path+'/'+name
             self.kind(p,b'-')
             data=self.run('cat '+p)
+            if identify and name==IMAGES and sha256(data).hexdigest()==NATIVE_SHA:
+                # A complete known pack can always be disabled without the renderer.
+                self.files[name]=data
+            elif identify and name==IMAGES and partial and not self.files[name].startswith(data):
+                # Reconstruct a truncated native pack and compare its exact prefix.
+                require(len(data)<NATIVE_SIZE and data.startswith(b'PK'),'Different graphics archive')
+                self.files[name]=native_images(self.run)
             require(data==self.files[name] or (partial and self.files[name].startswith(data)),
                     tr('Different version. Keeping it unchanged.','Установлена другая версия. Замена отменена.'))
             present[name]=data
@@ -104,10 +147,10 @@ class Installer:
         active,inactive=self.exists(LIVE),self.exists(OFF)
         require(not (active and inactive),'Both copies exist. Inspect manually.')
         if active:
-            self.verify(LIVE)
+            self.verify(LIVE,identify=True)
             return 'active'
         if inactive:
-            return 'disabled' if self.verify(OFF,True)==self.files else 'staged'
+            return 'disabled' if self.verify(OFF,True,identify=True)==self.files else 'staged'
         return 'absent'
 
     def compatible(self):
@@ -173,6 +216,8 @@ class Installer:
     def apply(self,action,confirm):
         state=self.inspect()
         print(tr('Panel on disk','Панель на диске'),'·',state)
+        if state in ('active','disabled'):
+            print(tr('Panel font','Шрифт панели'),'·',self.font_name())
         if action=='status' or (action=='disable' and state!='active') or (action=='install' and state=='active'):
             return state
         self.run(IDLE)
@@ -190,6 +235,10 @@ class Installer:
         if action=='check':
             return state
         confirm(action)
+        if state!='disabled':
+            self.choose_images()
+            if state=='staged':
+                self.verify(OFF,True)
         self.park(True)
         print(tr('Testing 12 DME fields in RAM…','Проверка 12 каналов DME через MOST в RAM…'))
         self.trial()
@@ -225,18 +274,27 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('action',nargs='?',choices=['verify','status','check','install','disable'])
     p.add_argument('--lang',choices=['ru','en'])
+    p.add_argument('--font',choices=['nbt','noto'],help='First install only. Default: nbt')
     args=p.parse_args()
-    print('\nPerformance Panel   /   NBT Classic   ·   3.5.1-public.1\n')
+    print('\nPerformance Panel   /   NBT Classic   ·   3.5.1-public.2\n')
     RU=args.lang=='ru' or (not args.lang and not args.action and input('English [Enter]  /  Русский [1] > ').strip()=='1')
     package=bundle()
     print(tr('Local package verified.','Локальная сборка проверена.'))
     action=args.action
     if not action:
-        print(tr('1  Verify offline\n2  Show installed state\n3  Check compatibility\n4  Install or enable\n5  Disable\n0  Exit',
-                 '1  Проверить архив офлайн\n2  Состояние установки\n3  Проверить совместимость\n4  Установить или включить\n5  Отключить\n0  Выход'))
-        action={'1':'verify','2':'status','3':'check','4':'install','5':'disable'}.get(input('> ').strip())
+        print(tr('Enter  Install or enable with compatibility checks\n1  Verify offline\n2  Show installed state\n3  Check compatibility only\n4  Install or enable\n5  Disable\n0  Exit',
+                 'Ввод  Установить или включить с проверкой совместимости\n1  Проверить архив офлайн\n2  Состояние установки\n3  Только проверить совместимость\n4  Установить или включить\n5  Отключить\n0  Выход'))
+        action={'':'install','1':'verify','2':'status','3':'check','4':'install','5':'disable'}.get(input('> ').strip())
     if not action or action=='verify':
         return
+    require(shutil.which('ssh'),tr('OpenSSH client missing. See docs/INSTALL.md.',
+                                   'Клиент OpenSSH не найден. См. docs/INSTALL.ru.md.'))
+    font=args.font or 'nbt'
+    if action=='install' and not args.action and not args.font:
+        choice=input(tr('First install only · NBT Frutiger [Enter] / bundled Noto Sans [2] > ',
+                        'При первой установке · Frutiger из NBT [Ввод] / встроенный Noto Sans [2] > ')).strip()
+        require(choice in ('','2'),tr('Cancelled','Отменено'))
+        font='noto' if choice=='2' else 'nbt'
     print(tr('Park for the entire session. Exit via Back and close other diagnostics. Use one direct ENET connection.',
              'Оставайтесь на стоянке. Закройте панель через Back и остановите другую диагностику. Используйте одно прямое подключение ENET.'))
     require(input(tr('Parked and ready? [y/N] ','Машина на стоянке и готова? [д/Н] ')).strip().lower() in ('y','д'),
@@ -245,7 +303,7 @@ def main():
     address=None if action=='status' else gateway(input(tr('ENET gateway IPv4 (ZGW)','IPv4 шлюза ENET (ZGW)')+' > ').strip())
     if action!='status':
         print(tr('Checking the selected NBT and gateway…','Проверка выбранных NBT и шлюза…'))
-    installer=Installer(remote,lambda full:stationary(address,full),package)
+    installer=Installer(remote,lambda full:stationary(address,full),package,font)
     state=installer.apply(action,confirm)
     print(tr('Final state on disk','Итог на диске'),'·',state)
     if action in ('install','disable'):

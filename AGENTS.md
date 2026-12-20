@@ -12,8 +12,8 @@ python3 -B -m unittest discover -s tests
 python3 -B tools/test_native.py
 ```
 
-- The first command verifies the two pinned distribution files. It does not rebuild source. The tests use simulated responses. The last command requires clang++.
-- For a source change, follow the [rebuild procedure](docs/ENGINEERING.md#rebuild-on-macos). Verify both artifacts, review the diff, test changes and keep generated files in build/ until release review.
+- The first command verifies the three pinned distribution files. It does not rebuild source. The tests use simulated responses. The last command requires clang++.
+- For a source change, follow the [rebuild procedure](docs/ENGINEERING.md#rebuild-on-macos). Verify both artifacts and the icon masks, review the diff, test changes and keep generated files in build/ until release review.
 - Keep the original bilingual eight-cell layout. Update both READMEs and both installation guides when behavior changes. Generate previews from the same artwork as the package.
 - Keep runtime, simulator and vehicle evidence separate. The original HMI library has run on one vehicle. Do not extrapolate compatibility to another ECU or to the complete public edition.
 
@@ -22,13 +22,17 @@ python3 -B tools/test_native.py
 | Need | Start here |
 |---|---|
 | CDS, focus, language, RPM | app/telemetry/plugin.cpp and cds.hpp |
-| Model IDs, positions, units | app/page.xml, app/diagnostics/models.hpp, tools/render.py |
+| Model IDs, positions, units | app/page.xml, app/diagnostics/models.hpp, tools/render.py, tools/stock.py |
 | Sensor scaling and grouping | app/diagnostics/readings.hpp and most/protocol.hpp |
 | MOST requests and timing | app/diagnostics/reader.cpp and most/runtime.hpp |
 | Data expiry, Back and retry | app/diagnostics/consumer.hpp, link.hpp, isolated.hpp |
 | Installation and recovery | install.py, vehicle.py, tests/test_install.py |
 
 The historic internal name `angle` now carries a 0/1 event flag from 4A36. Never present it as degrees or fuel quality. Missing data must stay missing. Do not combine misfire counters across scans, infer a time window or add guessed diagnostics. Keep one read outstanding and retain freshness limits. The public reader is MOST-only.
+
+## Typography and previews
+
+The ZIP substitutes Noto Sans Bold. On new installations the default is Frutiger from the owner’s NBT. Review [font rendering](docs/ENGINEERING.md#font-rendering) before touching the installer. Keep both installation modes offline with Python standard library and OpenSSH only. Preserve both input and output checks, the explicit Noto Sans option and offline rollback. The optional local test uses `PANEL_TEST_FONT` and a simulated SSH host. Never commit that font, the generated native archive or individual native sprites. Only the two documentation mockups include the illustrated iDrive frame.
 
 ## Vehicle operations
 
