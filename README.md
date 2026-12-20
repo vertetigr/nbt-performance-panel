@@ -1,6 +1,6 @@
 # Performance Panel for BMW NBT Classic
 
-[Русский](README.ru.md) · [Installation](docs/INSTALL.md) · [How it works](docs/ENGINEERING.md) · [For AI agents](AGENTS.md)
+[Русский · Какие приложения есть для BMW NBT?](README.ru.md) · [Installation](docs/INSTALL.md) · [How it works](docs/ENGINEERING.md) · [For AI agents](AGENTS.md)
 
 **Performance Panel** is a native BMW NBT Classic app for the original iDrive 4 head unit (HU_NBT). On a matching F80 M3 with S55 and M DCT, its live data dashboard shows engine oil temperature, transmission temperature, coolant and intake air temperatures, boost, oil pressure, misfires, a knock flag and RPM.
 
