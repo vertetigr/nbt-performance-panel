@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="210" text="Performance Panel">
+    <entryButton id="1" action="2" model="3"/>
+    <actions>
+      <hmiAction id="2" target="10" targetModel="5"/>
+      <raAction id="21"/>
+    </actions>
+    <models>
+      <textIdModel id="3" textId="1" preinst="false"/>
+      <textIdModel id="4" textId="2" preinst="false"/>
+      <raIntModel id="5" value="10"/>
+      <imageIdModel id="30" imageId="56892" preinst="true"/>
+      <imageIdModel id="31" imageId="56000"/>
+      <imageIdModel id="40" imageId="56100"/>
+      <imageIdModel id="41" imageId="56100"/>
+      <imageIdModel id="42" imageId="56400"/>
+      <imageIdModel id="43" imageId="56420"/>
+      <imageIdModel id="44" imageId="56420"/>
+      <imageIdModel id="45" imageId="56420"/>
+      <imageIdModel id="46" imageId="56420"/>
+      <imageIdModel id="47" imageId="56100"/>
+      <imageIdModel id="48" imageId="56100"/>
+      <imageIdModel id="49" imageId="56520"/>
+      <imageIdModel id="50" imageId="56510"/>
+      <imageIdModel id="51" imageId="56510"/>
+      <imageIdModel id="52" imageId="56510"/>
+      <imageIdModel id="53" imageId="56510"/>
+      <imageIdModel id="54" imageId="56510"/>
+      <imageIdModel id="55" imageId="56520"/>
+      <imageIdModel id="56" imageId="56510"/>
+      <imageIdModel id="57" imageId="56510"/>
+      <imageIdModel id="58" imageId="56510"/>
+      <imageIdModel id="59" imageId="56510"/>
+      <imageIdModel id="60" imageId="56510"/>
+      <imageIdModel id="61" imageId="56520"/>
+      <imageIdModel id="62" imageId="56510"/>
+      <imageIdModel id="63" imageId="56510"/>
+      <imageIdModel id="64" imageId="56510"/>
+      <imageIdModel id="65" imageId="56510"/>
+      <imageIdModel id="66" imageId="56510"/>
+      <imageIdModel id="67" imageId="56520"/>
+      <imageIdModel id="68" imageId="56510"/>
+      <imageIdModel id="69" imageId="56510"/>
+      <imageIdModel id="70" imageId="56510"/>
+      <imageIdModel id="71" imageId="56510"/>
+      <imageIdModel id="72" imageId="56510"/>
+    </models>
+    <events>
+      <focusEvent id="20" target="10"/>
+    </events>
+    <hmiStates>
+      <toolbarHmiState id="10" textModel="3" text="Performance Panel">
+        <properties>
+          <property id="24" value="13"/>
+        </properties>
+        <components>
+          <image id="131" model="31">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="1024"/>
+              <property id="10" value="374"/>
+              <property id="20" value="4"/>
+              <property id="21" value="8"/>
+            </properties>
+          </image>
+          <image id="140" model="40">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="200"/>
+              <property id="10" value="81"/>
+              <property id="20" value="32"/>
+              <property id="21" value="24"/>
+            </properties>
+          </image>
+          <image id="141" model="41">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="200"/>
+              <property id="10" value="81"/>
+              <property id="20" value="544"/>
+              <property id="21" value="24"/>
+            </properties>
+          </image>
+          <image id="142" model="42">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="1024"/>
+              <property id="10" value="55"/>
+              <property id="20" value="4"/>
+              <property id="21" value="327"/>
+            </properties>
+          </image>
+          <image id="143" model="43">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="17"/>
+              <property id="10" value="55"/>
+              <property id="20" value="556"/>
+              <property id="21" value="327"/>
+            </properties>
+          </image>
+          <image id="144" model="44">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="17"/>
+              <property id="10" value="55"/>
+              <property id="20" value="573"/>
+              <property id="21" value="327"/>
+            </properties>
+          </image>
+          <image id="145" model="45">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="17"/>
+              <property id="10" value="55"/>
+              <property id="20" value="590"/>
+              <property id="21" value="327"/>
+            </properties>
+          </image>
+          <image id="146" model="46">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="17"/>
+              <property id="10" value="55"/>
+              <property id="20" value="607"/>
+              <property id="21" value="327"/>
+            </properties>
+          </image>
+          <image id="147" model="47">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="200"/>
+              <property id="10" value="81"/>
+              <property id="20" value="288"/>
+              <property id="21" value="24"/>
+            </properties>
+          </image>
+          <image id="148" model="48">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="200"/>
+              <property id="10" value="81"/>
+              <property id="20" value="800"/>
+              <property id="21" value="24"/>
+            </properties>
+          </image>
+          <image id="149" model="49">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="256"/>
+              <property id="10" value="81"/>
+              <property id="20" value="4"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="150" model="50">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="9"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="151" model="51">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="48"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="152" model="52">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="105"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="153" model="53">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="144"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="154" model="54">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="204"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="155" model="55">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="256"/>
+              <property id="10" value="81"/>
+              <property id="20" value="260"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="156" model="56">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="265"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="157" model="57">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="304"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="158" model="58">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="361"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="159" model="59">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="400"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="160" model="60">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="460"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="161" model="61">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="256"/>
+              <property id="10" value="81"/>
+              <property id="20" value="516"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="162" model="62">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="546"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="163" model="63">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="585"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="164" model="64">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="624"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="165" model="65">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="663"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="166" model="66">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="702"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="167" model="67">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="256"/>
+              <property id="10" value="81"/>
+              <property id="20" value="772"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="168" model="68">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="799"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="169" model="69">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="838"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="170" model="70">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="877"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="171" model="71">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="934"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+          <image id="172" model="72">
+            <properties>
+              <property id="1" value="true"/>
+              <property id="2" value="false"/>
+              <property id="3" value="true"/>
+              <property id="39" value="0"/>
+              <property id="9" value="40"/>
+              <property id="10" value="81"/>
+              <property id="20" value="982"/>
+              <property id="21" value="184"/>
+            </properties>
+          </image>
+        </components>
+        <toolbarComponents>
+          <button id="101" action="21" imageModel="30"/>
+        </toolbarComponents>
+      </toolbarHmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
